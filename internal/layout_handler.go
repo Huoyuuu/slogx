@@ -382,7 +382,8 @@ func (h *LayoutHandler) Handle(_ context.Context, r Record) error {
 	case h.cfg.direct:
 		state.appendBuiltInFormat(&h.cfg.level, key, AnyValue(val))
 	default:
-		state.appendAttrColor(Any(key, val), h.opts.LevelColors[r.Level])
+		color, ok := h.opts.LevelColors[r.Level]
+		state.appendAttrColor(Any(key, val), color, ok)
 	}
 	// source
 	if h.opts.AddSource {
@@ -400,7 +401,8 @@ func (h *LayoutHandler) Handle(_ context.Context, r Record) error {
 	case h.cfg.direct:
 		state.appendBuiltInFormat(&h.cfg.msg, key, StringValue(msg))
 	default:
-		state.appendAttrColor(String(key, msg), h.opts.MessageColors[r.Level])
+		color, ok := h.opts.MessageColors[r.Level]
+		state.appendAttrColor(String(key, msg), color, ok)
 	}
 
 	state.groups = stateGroups // Restore groups passed to ReplaceAttrs.
@@ -685,10 +687,10 @@ func (s *handleState) appendAttrs(as []Attr) {
 // appendAttr appends the Attr's key and value.
 // It handles replacement and elides empty Attrs.
 func (s *handleState) appendAttr(a Attr) {
-	s.appendAttrColor(a, "")
+	s.appendAttrColor(a, "", false)
 }
 
-func (s *handleState) appendAttrColor(a Attr, color string) {
+func (s *handleState) appendAttrColor(a Attr, color string, hasColor bool) {
 	a.Value = a.Value.Resolve()
 	if rep := s.h.opts.ReplaceAttr; rep != nil && a.Value.Kind() != KindGroup {
 		var gs []string
@@ -742,7 +744,7 @@ func (s *handleState) appendAttrColor(a Attr, color string) {
 		s.appendFormat(kl.format, key, a.Value, color)
 	} else {
 		s.appendKey(key)
-		s.appendDefaultValue(key, a.Value, color)
+		s.appendDefaultValue(key, a.Value, color, hasColor)
 	}
 
 	s.endLayout(kl.slot, orig)
@@ -755,8 +757,8 @@ func (s *handleState) key(key string) string {
 	return key
 }
 
-func (s *handleState) appendDefaultValue(key string, v Value, color string) {
-	if color == "" {
+func (s *handleState) appendDefaultValue(key string, v Value, color string, hasColor bool) {
+	if !hasColor {
 		color = s.h.opts.ValueColor
 	}
 	s.buf.WriteString(color)

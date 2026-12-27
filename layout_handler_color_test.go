@@ -74,8 +74,8 @@ func TestLayoutHandler_ColorDefaults(t *testing.T) {
 		Color:         new(true),
 		KeyColor:      "\x1b[34m",
 		ValueColor:    "\x1b[32m",
-		LevelColors:   map[slog.Level]string{slog.LevelError: "\x1b[31m"},
-		MessageColors: map[slog.Level]string{slog.LevelError: "\x1b[33m"},
+		LevelColors:   map[slog.Level]string{slog.LevelError: "\x1b[31m", slog.LevelInfo: ""},
+		MessageColors: map[slog.Level]string{slog.LevelError: "\x1b[33m", slog.LevelInfo: ""},
 		PrefixKeys:    []string{"g.a b"},
 		Format:        map[string]string{slog.TimeKey: "", "g.id": " (#%v)"},
 	}
@@ -85,8 +85,8 @@ func TestLayoutHandler_ColorDefaults(t *testing.T) {
 	const group = " \x1b[34m\"g.a b\"=\x1b[0m\x1b[32m\"a b\"\x1b[0m"
 	const want = "\x1b[34mlevel=\x1b[0m\x1b[31mERROR\x1b[0m" + group +
 		" \x1b[34mmsg=\x1b[0m\x1b[33m\"bad input\"\x1b[0m (#3)\n" +
-		"\x1b[34mlevel=\x1b[0m\x1b[32mINFO\x1b[0m" + group +
-		" \x1b[34mmsg=\x1b[0m\x1b[32mok\x1b[0m\n"
+		"\x1b[34mlevel=\x1b[0mINFO" + group +
+		" \x1b[34mmsg=\x1b[0m\"ok\"\n"
 	if got := buf.String(); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
@@ -130,7 +130,7 @@ func TestLayoutHandler_ColorDisabled(t *testing.T) {
 		MessageColors: map[slog.Level]string{slog.LevelInfo: "\x1b[33m"},
 		Format: map[string]string{
 			slog.TimeKey:    "",
-			slog.MessageKey: " \x1b]8;;url\x1b\\\x1b[38;5;42m%s\x1b[m\x1b]8;;\x07",
+			slog.MessageKey: " \x1b]8;;url\x1b\\\x1b[38;5;42m%s\x1b(B\x1b[m\x1b]8;;\x07",
 		},
 	}
 	// Only Format is stripped, not the raw message supplied for %s.

@@ -307,7 +307,7 @@ func layoutColorEnabled(w io.Writer, color *bool) bool {
 }
 
 // ANSI OSC hyperlinks and CSI sequences (parameters, intermediates, final byte).
-var reANSI = regexp.MustCompile(`\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|(?:\x1b\[|\x9b)[\x30-\x3f]*[\x20-\x2f]*[\x40-\x7e]`)
+var reANSI = regexp.MustCompile(`\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|(?:\x1b\[|\x9b)[\x30-\x3f]*[\x20-\x2f]*[\x40-\x7e]|\x1b[\x20-\x2f]*[\x30-\x7e]`)
 
 func parsePlainAttrFormat(s string) internal.AttrFormat {
 	if strings.ContainsAny(s, "\x1b\u009b") {
