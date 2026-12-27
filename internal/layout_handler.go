@@ -383,7 +383,7 @@ func (h *LayoutHandler) Handle(_ context.Context, r Record) error {
 		state.appendBuiltInFormat(&h.cfg.level, key, AnyValue(val))
 	default:
 		color, ok := h.opts.LevelColors[r.Level]
-		state.appendAttrColor(Any(key, val), color, ok)
+		state.appendAttrColor(Any(key, val), colorOverride{value: color, set: ok})
 	}
 	// source
 	if h.opts.AddSource {
@@ -402,7 +402,7 @@ func (h *LayoutHandler) Handle(_ context.Context, r Record) error {
 		state.appendBuiltInFormat(&h.cfg.msg, key, StringValue(msg))
 	default:
 		color, ok := h.opts.MessageColors[r.Level]
-		state.appendAttrColor(String(key, msg), color, ok)
+		state.appendAttrColor(String(key, msg), colorOverride{value: color, set: ok})
 	}
 
 	state.groups = stateGroups // Restore groups passed to ReplaceAttrs.
@@ -687,10 +687,16 @@ func (s *handleState) appendAttrs(as []Attr) {
 // appendAttr appends the Attr's key and value.
 // It handles replacement and elides empty Attrs.
 func (s *handleState) appendAttr(a Attr) {
-	s.appendAttrColor(a, "", false)
+	s.appendAttrColor(a, colorOverride{})
 }
 
-func (s *handleState) appendAttrColor(a Attr, color string, hasColor bool) {
+// A configured empty string disables the default value color.
+type colorOverride struct {
+	value string
+	set   bool
+}
+
+func (s *handleState) appendAttrColor(a Attr, color colorOverride) {
 	a.Value = a.Value.Resolve()
 	if rep := s.h.opts.ReplaceAttr; rep != nil && a.Value.Kind() != KindGroup {
 		var gs []string
@@ -741,10 +747,10 @@ func (s *handleState) appendAttrColor(a Attr, color string, hasColor bool) {
 	orig := s.beginLayout(kl.slot)
 
 	if kl.hasFormat {
-		s.appendFormat(kl.format, key, a.Value, color)
+		s.appendFormat(kl.format, key, a.Value, color.value)
 	} else {
 		s.appendKey(key)
-		s.appendDefaultValue(key, a.Value, color, hasColor)
+		s.appendDefaultValue(key, a.Value, color)
 	}
 
 	s.endLayout(kl.slot, orig)
@@ -757,9 +763,10 @@ func (s *handleState) key(key string) string {
 	return key
 }
 
-func (s *handleState) appendDefaultValue(key string, v Value, color string, hasColor bool) {
-	if !hasColor {
-		color = s.h.opts.ValueColor
+func (s *handleState) appendDefaultValue(key string, v Value, override colorOverride) {
+	color := s.h.opts.ValueColor
+	if override.set {
+		color = override.value
 	}
 	s.buf.WriteString(color)
 	s.appendValue(key, v, noFormat)
