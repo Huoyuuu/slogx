@@ -86,7 +86,7 @@ func TestLayoutHandler_ColorDefaults(t *testing.T) {
 	const want = "\x1b[34mlevel=\x1b[0m\x1b[31mERROR\x1b[0m" + group +
 		" \x1b[34mmsg=\x1b[0m\x1b[33m\"bad input\"\x1b[0m (#3)\n" +
 		"\x1b[34mlevel=\x1b[0mINFO" + group +
-		" \x1b[34mmsg=\x1b[0m\"ok\"\n"
+		" \x1b[34mmsg=\x1b[0mok\n"
 	if got := buf.String(); got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
